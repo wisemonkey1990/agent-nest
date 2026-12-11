@@ -1,0 +1,30 @@
+name: Release
+
+# Push a tag like v0.1.0 to build the installer and publish it as a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm install
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Agent Nest ${{ github.ref_name }}
+          releaseBody: "Windows 安装：下载下面的 Agent.Nest_x.y.z_x64-setup.exe 运行即可。没有数字签名，若弹出“已保护你的电脑”，点“更多信息”再点“仍要运行”。"
+          releaseDraft: false
+          prerelease: false
